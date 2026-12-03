@@ -83,6 +83,7 @@ const projects = [
     description: "Aplicación full-stack para gestionar productos con CRUD completo, API REST y base de datos SQLite.",
     stack: ["Node.js", "Express", "SQLite", "JavaScript", "HTML", "CSS"],
     github: "https://github.com/AndreyGarciaGarcia/inventario-productos",
+    demo: "https://inventario-productos-43xh.onrender.com/",
     type: "Full-stack"
   },
   {
