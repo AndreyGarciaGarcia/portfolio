@@ -2,7 +2,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import {
   ArrowDown, ArrowUpRight, Github, Linkedin, Mail, MapPin,
-  Code2, Database, Globe, GraduationCap, BriefcaseBusiness, FolderGit2
+  Code2, Database, Globe, GraduationCap, BriefcaseBusiness, FolderGit2, Award
 } from "lucide-react";
 
 const fadeUp = {
@@ -68,6 +68,14 @@ const education = [
     level: "Técnico · Teide IV",
     details: ["Sistemas", "Redes", "Soporte IT"]
   }
+];
+
+const certificates = [
+  { title: "Ethical Hacker", issuer: "Cisco Networking Academy", date: "OCT 2026", file: "certificados/Cisco_Ethical_hacker.pdf" },
+  { title: "Introducción a Ciberseguridad", issuer: "Cisco Networking Academy", date: "OCT 2026", file: "certificados/Cisco_Introduccion_ciberseguridad.pdf" },
+  { title: "Inteligencia Artificial Avanzada", issuer: "Odilo", date: "OCT 2026", hours: "7,5 horas", file: "certificados/Odilo_Inteligencia_artificial_avanzada.pdf" },
+  { title: "Prompt Engineering", issuer: "Odilo", date: "OCT 2026", hours: "7,5 horas", file: "certificados/Odilo_Prompt_engineering.pdf" },
+  { title: "Microsoft Copilot", issuer: "Santander", date: "OCT 2024", hours: "8 horas · 2 módulos", file: "certificados/Santander_Copilot.pdf" }
 ];
 
 const projects = [
@@ -442,13 +450,48 @@ function Education() {
   );
 }
 
+function Certificates() {
+  return (
+    <section className="section-wrap section" id="certificates">
+      <Reveal>
+        <div className="section-heading">
+          <span className="section-number">06</span>
+          <div>
+            <p className="eyebrow">CERTIFICADOS</p>
+            <h2>Formación <span>complementaria.</span></h2>
+          </div>
+        </div>
+      </Reveal>
+
+      <div className="certificates-grid">
+        {certificates.map((cert, index) => (
+          <Reveal key={cert.title} delay={index * 0.07}>
+            <article className="certificate-card">
+              <div className="certificate-top">
+                <div className="certificate-icon"><Award size={20} strokeWidth={1.7} /></div>
+                <span className="certificate-date">{cert.date}</span>
+              </div>
+              <h3>{cert.title}</h3>
+              <p className="certificate-issuer">{cert.issuer}</p>
+              {cert.hours && <p className="certificate-hours">{cert.hours}</p>}
+              <a href={cert.file} target="_blank" rel="noopener noreferrer" className="project-link">
+                Ver certificado <ArrowUpRight size={14} />
+              </a>
+            </article>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function Contact() {
   return (
     <section className="section-wrap contact-section" id="contact">
       <Reveal>
         <div className="contact-card">
           <div className="contact-content">
-            <p className="eyebrow">06 / CONTACTO</p>
+            <p className="eyebrow">07 / CONTACTO</p>
             <h2>¿Construimos<br /><span>algo interesante?</span></h2>
             <p className="contact-copy">
               Estoy abierto a oportunidades junior donde pueda aportar,
@@ -494,6 +537,7 @@ export default function App() {
         <Projects />
         <Skills />
         <Education />
+        <Certificates />
         <Contact />
       </main>
       <Footer />

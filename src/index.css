@@ -163,6 +163,16 @@ h1, h2, h3 { font-family: var(--font-heading); letter-spacing: -.045em; }
 .soft-tag { color: #aab6c4; border: 1px solid var(--line); padding: 7px 10px; border-radius: 20px; font-size: 11px; }
 
 .projects-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-left: 48px; }
+.certificates-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-left: 48px; }
+.certificate-card { background: rgba(17,23,32,.75); border: 1px solid var(--line); border-radius: 12px; padding: 22px; display: flex; flex-direction: column; transition: border-color .25s, transform .25s; }
+.certificate-card:hover { border-color: rgba(123,224,187,.32); transform: translateY(-3px); }
+.certificate-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.certificate-icon { width: 39px; height: 39px; display: grid; place-items: center; border-radius: 10px; color: var(--accent); background: rgba(123,224,187,.07); border: 1px solid rgba(123,224,187,.13); }
+.certificate-date { font: 10px var(--font-heading); letter-spacing: .08em; color: #7f8fa2; border: 1px solid var(--line); padding: 5px 8px; border-radius: 5px; }
+.certificate-card h3 { font-size: 17px; font-weight: 500; margin: 0 0 6px; }
+.certificate-issuer { color: #8d9aaa; font-size: 13px; margin: 0 0 4px; }
+.certificate-hours { color: #637286; font-size: 12px; margin: 0 0 16px; }
+.certificate-card .project-link { margin-top: auto; }
 .project-card { background: rgba(17,23,32,.75); border: 1px solid var(--line); border-radius: 12px; padding: 22px; min-height: 280px; display: flex; flex-direction: column; transition: border-color .25s, transform .25s; }
 .project-card:hover { border-color: rgba(123,224,187,.32); transform: translateY(-3px); }
 .project-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
@@ -204,9 +214,9 @@ h1, h2, h3 { font-family: var(--font-heading); letter-spacing: -.045em; }
   .hero-tech { gap: 8px; margin-top: 18px; }
   .floating-chip { padding: 6px 8px; font-size: 8px; }
   .section { padding-top: 85px; }
-  .about-layout, .timeline, .skills-grid, .education-grid, .soft-skills, .projects-grid { margin-left: 0; padding-left: 0; }
+  .about-layout, .timeline, .skills-grid, .education-grid, .soft-skills, .projects-grid, .certificates-grid { margin-left: 0; padding-left: 0; }
   .about-layout { grid-template-columns: 1fr; gap: 28px; }
-  .skills-grid, .projects-grid { grid-template-columns: 1fr; }
+  .skills-grid, .projects-grid, .certificates-grid { grid-template-columns: 1fr; }
   .skill-card, .project-card { min-height: auto; }
   .experience-card { grid-template-columns: 1fr; gap: 12px; }
   .education-grid { grid-template-columns: 1fr; }

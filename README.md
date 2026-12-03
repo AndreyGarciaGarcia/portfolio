@@ -49,6 +49,7 @@ index.html         # HTML base con meta tags SEO
 - **Proyectos** — Proyectos destacados con enlaces a GitHub
 - **Tecnologías** — Stack y herramientas
 - **Formación** — DAM y Sistemas Microinformáticos
+- **Certificados** — Cisco, Odilo y Santander con PDF descargable
 - **Contacto** — Email, GitHub, LinkedIn y CV
 
 ## 📬 Contacto
