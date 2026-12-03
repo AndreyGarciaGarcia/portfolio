@@ -26,9 +26,9 @@ function Reveal({ children, delay = 0, className = "" }) {
 }
 
 const skills = [
-  { icon: Code2, title: "Desarrollo", items: ["Java", "JavaScript", "Python", "PHP", "HTML", "CSS"] },
-  { icon: Database, title: "Backend & datos", items: ["POO", "APIs REST", "SQL", "MySQL", "Spring · en formación"] },
-  { icon: Globe, title: "Herramientas", items: ["Git", "GitHub", "IntelliJ IDEA", "VS Code", "XAMPP"] }
+  { icon: Code2, title: "Desarrollo", items: ["Java", "JavaScript", "Python", "PHP", "HTML", "CSS", "SQL"] },
+  { icon: Database, title: "Backend & datos", items: ["POO", "APIs REST", "MVC", "MySQL", "SQLite", "JDBC", "Express", "JUnit", "Spring · en formación"] },
+  { icon: Globe, title: "Herramientas", items: ["Git", "GitHub", "GitHub Actions", "Docker", "Vite", "XAMPP", "IntelliJ IDEA", "VS Code", "Render"] }
 ];
 
 const experience = [
@@ -210,22 +210,32 @@ function Hero() {
           <div className="orb-core">
             <div className="core-inner">AG<span>.</span></div>
           </div>
-          <div className="hero-chips">
-            <div className="floating-chip chip-java"><span className="chip-dot" /> JAVA</div>
-            <div className="floating-chip chip-python">PYTHON</div>
-            <div className="floating-chip chip-php">PHP</div>
-            <div className="floating-chip chip-js">JS</div>
-            <div className="floating-chip chip-node">NODE.JS</div>
-            <div className="floating-chip chip-react">REACT</div>
-            <div className="floating-chip chip-sql">SQL</div>
-            <div className="floating-chip chip-web">HTML/CSS</div>
-            <div className="floating-chip chip-docker">DOCKER</div>
-          </div>
           <div className="visual-caption">
             <span>01 / PROFILE</span>
             <span>EST. 2026</span>
           </div>
         </motion.div>
+      </div>
+
+      <div className="hero-tech">
+        <div className="floating-chip chip-java"><span className="chip-dot" /> JAVA</div>
+        <div className="floating-chip chip-python">PYTHON</div>
+        <div className="floating-chip chip-php">PHP</div>
+        <div className="floating-chip chip-js">JAVASCRIPT</div>
+        <div className="floating-chip chip-web">HTML/CSS</div>
+        <div className="floating-chip chip-sql">SQL</div>
+        <div className="floating-chip chip-mysql">MYSQL</div>
+        <div className="floating-chip chip-sqlite">SQLITE</div>
+        <div className="floating-chip chip-node">NODE.JS</div>
+        <div className="floating-chip chip-express">EXPRESS</div>
+        <div className="floating-chip chip-react">REACT</div>
+        <div className="floating-chip chip-swing">SWING</div>
+        <div className="floating-chip chip-junit">JUNIT</div>
+        <div className="floating-chip chip-docker">DOCKER</div>
+        <div className="floating-chip chip-git">GIT</div>
+        <div className="floating-chip chip-actions">GITHUB ACTIONS</div>
+        <div className="floating-chip chip-vite">VITE</div>
+        <div className="floating-chip chip-xampp">XAMPP</div>
       </div>
 
       <div className="hero-bottom">
