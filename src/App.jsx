@@ -195,7 +195,7 @@ function Hero() {
           <motion.div className="hero-meta" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}>
             <span><MapPin size={15} /> Madrid, España</span>
             <span className="meta-separator">·</span>
-            <span>Java / Python / PHP / Web / SQL</span>
+            <span>Java / Python / PHP / JS / React / Node / Docker / SQL</span>
           </motion.div>
         </div>
 
@@ -210,11 +210,17 @@ function Hero() {
           <div className="orb-core">
             <div className="core-inner">AG<span>.</span></div>
           </div>
-          <div className="floating-chip chip-java"><span className="chip-dot" /> JAVA</div>
-          <div className="floating-chip chip-web">WEB</div>
-          <div className="floating-chip chip-php">PHP</div>
-          <div className="floating-chip chip-python">PYTHON</div>
-          <div className="floating-chip chip-sql">SQL</div>
+          <div className="hero-chips">
+            <div className="floating-chip chip-java"><span className="chip-dot" /> JAVA</div>
+            <div className="floating-chip chip-python">PYTHON</div>
+            <div className="floating-chip chip-php">PHP</div>
+            <div className="floating-chip chip-js">JS</div>
+            <div className="floating-chip chip-node">NODE.JS</div>
+            <div className="floating-chip chip-react">REACT</div>
+            <div className="floating-chip chip-sql">SQL</div>
+            <div className="floating-chip chip-web">HTML/CSS</div>
+            <div className="floating-chip chip-docker">DOCKER</div>
+          </div>
           <div className="visual-caption">
             <span>01 / PROFILE</span>
             <span>EST. 2026</span>

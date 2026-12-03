@@ -95,12 +95,18 @@ h1, h2, h3 { font-family: var(--font-heading); letter-spacing: -.045em; }
 .core-inner { font: 600 43px var(--font-heading); letter-spacing: -.08em; color: #d8e7e6; }
 .core-inner span { color: var(--accent); }
 .floating-chip { position: absolute; border: 1px solid var(--line); background: rgba(14,20,28,.85); backdrop-filter: blur(12px); padding: 9px 12px; border-radius: 8px; font: 500 10px var(--font-heading); letter-spacing: .08em; color: #c3cedb; box-shadow: 0 12px 30px rgba(0,0,0,.2); }
-.chip-java { top: 72px; left: 10%; display: flex; align-items: center; gap: 7px; }
+.hero-chips { position: absolute; left: 0; right: 0; bottom: 44px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 0 8px; }
+.floating-chip { border: 1px solid var(--line); background: rgba(14,20,28,.85); backdrop-filter: blur(12px); padding: 7px 10px; border-radius: 8px; font: 500 9px var(--font-heading); letter-spacing: .08em; color: #c3cedb; box-shadow: 0 12px 30px rgba(0,0,0,.2); }
+.chip-java { display: flex; align-items: center; gap: 7px; }
 .chip-dot { width: 6px; height: 6px; border-radius: 50%; background: #f0bd75; }
-.chip-web { bottom: 76px; right: 4%; color: var(--accent); }
-.chip-python { top: 120px; right: 8%; color: #6ea8fe; }
-.chip-php { bottom: 120px; left: 6%; color: #a78bfa; }
-.chip-sql { top: 72px; right: 14%; color: #5ecfc0; }
+.chip-web { color: var(--accent); }
+.chip-python { color: #6ea8fe; }
+.chip-php { color: #a78bfa; }
+.chip-sql { color: #5ecfc0; }
+.chip-js { color: #f0db4f; }
+.chip-node { color: #8cc84b; }
+.chip-react { color: #61dafb; }
+.chip-docker { color: #2496ed; }
 .visual-caption { position: absolute; bottom: 22px; left: 0; right: 0; display: flex; justify-content: space-between; color: #556375; font: 10px var(--font-heading); letter-spacing: .12em; }
 .hero-bottom { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding: 20px 0; margin-top: 44px; font: 10px var(--font-heading); color: #657386; letter-spacing: .12em; }
 .scroll-note { display: flex; gap: 7px; align-items: center; }
@@ -187,11 +193,9 @@ h1, h2, h3 { font-family: var(--font-heading); letter-spacing: -.045em; }
   .orb-core { width: 150px; height: 150px; }
   .orbit-one { width: 260px; height: 180px; }
   .orbit-two { width: 210px; height: 290px; }
-  .chip-java { top: 40px; left: 12%; }
-  .chip-web { bottom: 55px; right: 8%; }
-  .chip-python { top: 70px; right: 10%; }
-  .chip-php { bottom: 70px; left: 8%; }
-  .chip-sql { top: 40px; right: 16%; }
+  .hero-chips { bottom: 34px; gap: 8px; }
+  .floating-chip { padding: 6px 8px; font-size: 8px; }
+  .chip-js, .chip-docker { display: none; }
   .section { padding-top: 85px; }
   .about-layout, .timeline, .skills-grid, .education-grid, .soft-skills, .projects-grid { margin-left: 0; padding-left: 0; }
   .about-layout { grid-template-columns: 1fr; gap: 28px; }
