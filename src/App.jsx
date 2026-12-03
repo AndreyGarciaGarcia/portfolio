@@ -90,6 +90,7 @@ const projects = [
     description: "Panel de administración para gestionar usuarios con búsqueda, edición y persistencia en base de datos.",
     stack: ["Node.js", "Express", "SQLite", "JavaScript", "HTML", "CSS"],
     github: "https://github.com/AndreyGarciaGarcia/gestor-de-usuarios",
+    demo: "https://gestor-usuarios.onrender.com",
     type: "Full-stack"
   },
   {
