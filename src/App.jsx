@@ -119,6 +119,14 @@ const projects = [
     type: "Frontend"
   },
   {
+    title: "Expanding Card",
+    description: "Galería de tarjetas expandibles donde solo un panel se despliega a la vez, con transiciones suaves y diseño adaptable a móvil.",
+    stack: ["HTML", "CSS", "JavaScript"],
+    github: "https://github.com/AndreyGarciaGarcia/Expanding-card",
+    demo: "https://andreygarciagarcia.github.io/Expanding-card/",
+    type: "Frontend"
+  },
+  {
     title: "Gestor de tareas",
     description: "Aplicación de escritorio para crear, organizar y seguir tareas, con persistencia en MySQL y pruebas con JUnit.",
     stack: ["Java", "Swing", "MySQL", "JDBC", "JUnit 4"],
