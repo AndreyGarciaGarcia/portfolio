@@ -127,6 +127,13 @@ const projects = [
     type: "Frontend"
   },
   {
+    title: "Laboratorio de cifrado",
+    description: "Aplicación educativa para cifrar y descifrar mensajes con César, Vigenère y AES-GCM, mostrando el proceso paso a paso.",
+    stack: ["React", "Python", "FastAPI", "Ruby", "Docker"],
+    github: "https://github.com/AndreyGarciaGarcia/Laboratorio-de-cifrado",
+    type: "Full-stack"
+  },
+  {
     title: "Gestor de tareas",
     description: "Aplicación de escritorio para crear, organizar y seguir tareas, con persistencia en MySQL y pruebas con JUnit.",
     stack: ["Java", "Swing", "MySQL", "JDBC", "JUnit 4"],
