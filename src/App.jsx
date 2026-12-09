@@ -171,9 +171,9 @@ function About() {
                     <p>Ahora estoy reforzando mis conocimientos de backend mediante aprendizaje continuo y proyectos personales. Me gusta entender cómo funcionan las cosas, resolver problemas con criterio y mejorar paso a paso.</p>
                 </Reveal>
                 <Reveal delay={0.2} className="about-facts">
-                    <div className="fact-row"><span>Formación</span><strong>Desarrollo de Aplicaciones Multiplataforma</strong></div>
-                    <div className="fact-row"><span>Idiomas</span><strong>Español nativo · Inglés B1</strong></div>
-                    <div className="fact-row"><span>Metodologías</span><strong>Scrum · Kanban · Waterfall</strong></div>
+                    <div className="fact-row"><span>Formación</span> <strong>Desarrollo de Aplicaciones Multiplataforma</strong></div>
+                    <div className="fact-row"><span>Idiomas</span> <strong>Español nativo · Inglés B1</strong></div>
+                    <div className="fact-row"><span>Metodologías</span> <strong>Scrum · Kanban · Waterfall</strong></div>
                 </Reveal>
             </div>
         </section>
