@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Calendar, GraduationCap, ChevronRight, ChevronLeft, ChevronUp, Code2 } from "lucide-react";
+import {
+  Calendar, GraduationCap, ChevronRight, ChevronLeft, ChevronUp, Code2,
+  Sun, Moon, CloudSun, Cloud, CloudRain, CloudSnow, CloudLightning,
+} from "lucide-react";
 import { profile, experience, education, certificates, projects } from "./data.js";
 import {
   CalendarIcon, SettingsIcon, WeatherIcon, FilesIcon, MusicIcon,
@@ -206,11 +209,76 @@ function AppIcon({ app, onOpen, dock = false }) {
   );
 }
 
+/* ---------- tiempo de Madrid (Open-Meteo) ---------- */
+const WEATHER_URL =
+  "https://api.open-meteo.com/v1/forecast?latitude=40.4168&longitude=-3.7038" +
+  "&current=temperature_2m,weather_code,is_day" +
+  "&daily=temperature_2m_max,temperature_2m_min" +
+  "&timezone=Europe%2FMadrid&forecast_days=1";
+
+function weatherLook(code) {
+  if (code === 0) return { label: "Despejado", icon: "sun" };
+  if (code === 1) return { label: "Mayormente despejado", icon: "sun" };
+  if (code === 2) return { label: "Parcialmente nublado", icon: "partly" };
+  if (code === 45 || code === 48) return { label: "Niebla", icon: "cloud" };
+  if (code === 3) return { label: "Nublado", icon: "cloud" };
+  if ((code >= 51 && code <= 57) || (code >= 61 && code <= 67) || (code >= 80 && code <= 82)) {
+    return { label: code <= 57 ? "Llovizna" : "Lluvia", icon: "rain" };
+  }
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { label: "Nieve", icon: "snow" };
+  if (code >= 95) return { label: "Tormenta", icon: "storm" };
+  return { label: "Variable", icon: "partly" };
+}
+const WEATHER_ICONS = { sun: Sun, partly: CloudSun, cloud: Cloud, rain: CloudRain, snow: CloudSnow, storm: CloudLightning };
+
+function useMadridWeather() {
+  const [state, setState] = useState({ status: "loading" });
+  useEffect(() => {
+    let alive = true;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => {
+      if (alive) { ctrl.abort(); setState({ status: "error" }); }
+    }, 7000);
+    fetch(WEATHER_URL, { signal: ctrl.signal })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("http"))))
+      .then((d) => {
+        if (!alive) return;
+        clearTimeout(timer);
+        setState({
+          status: "ok",
+          temp: Math.round(d.current.temperature_2m),
+          code: d.current.weather_code,
+          isDay: d.current.is_day === 1,
+          max: Math.round(d.daily.temperature_2m_max[0]),
+          min: Math.round(d.daily.temperature_2m_min[0]),
+        });
+      })
+      .catch(() => {
+        if (!alive) return;
+        clearTimeout(timer);
+        setState((s) => (s.status === "loading" ? { status: "error" } : s));
+      });
+    return () => { alive = false; clearTimeout(timer); ctrl.abort(); };
+  }, []);
+  return state;
+}
+
 /* ---------- pantalla de inicio ---------- */
 function HomeScreen({ onOpen, now }) {
   const gridApps = APPS.filter((a) => !DOCK.includes(a.id));
   const dockApps = DOCK.map((id) => APPS.find((a) => a.id === id)).filter(Boolean);
   const featured = projects[0];
+  const weather = useMadridWeather();
+  const wInfo = weather.status === "ok" ? weatherLook(weather.code) : null;
+  const WIcon = wInfo
+    ? (weather.isDay || wInfo.icon !== "sun" ? WEATHER_ICONS[wInfo.icon] : Moon)
+    : CloudSun;
+  const weatherTone =
+    weather.status !== "ok" ? "w-loading"
+      : !weather.isDay ? "w-night"
+        : wInfo.icon === "rain" || wInfo.icon === "storm" ? "w-rain"
+          : wInfo.icon === "cloud" || wInfo.icon === "snow" ? "w-cloud"
+            : "w-clear";
 
   return (
     <motion.div className="home" variants={homeVariants} initial="hidden" animate="visible" exit="exit">
@@ -235,32 +303,57 @@ function HomeScreen({ onOpen, now }) {
           <div className="widget-row">
             <motion.button
               type="button"
-              className="widget widget-mini"
+              className={`widget widget-weather ${weatherTone}`}
               variants={pop}
               whileTap={{ scale: 0.98 }}
-              onClick={() => onOpen("calendar")}
+              onClick={() => onOpen("weather")}
+              aria-label="Abrir tiempo de Madrid"
             >
-              <div className="wm-head">
-                <span className="mini-ico red"><Calendar size={14} /></span>
-                <span className="mini-label">Experiencia</span>
-              </div>
-              <span className="mini-value">{experience.length} puestos</span>
-              <span className="mini-hint">Último: {experience[0].company}</span>
+              <span className="ww-top">
+                <span className="ww-city">Madrid</span>
+                <WIcon size={22} strokeWidth={1.8} className="ww-ico" />
+              </span>
+              <span className="ww-temp">{weather.status === "ok" ? `${weather.temp}°` : "--°"}</span>
+              <span className="ww-bottom">
+                <span className="ww-cond">
+                  {weather.status === "ok" ? wInfo.label : weather.status === "error" ? "Sin datos" : "Cargando…"}
+                </span>
+                <span className="ww-hl">
+                  {weather.status === "ok" ? `Máx. ${weather.max}° · Mín. ${weather.min}°` : "Tiempo en directo"}
+                </span>
+              </span>
             </motion.button>
-            <motion.button
-              type="button"
-              className="widget widget-mini"
-              variants={pop}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => onOpen("files")}
-            >
-              <div className="wm-head">
-                <span className="mini-ico indigo"><GraduationCap size={14} /></span>
-                <span className="mini-label">Formación</span>
-              </div>
-              <span className="mini-value">DAM</span>
-              <span className="mini-hint">{education.length} títulos · {certificates.length} certificados</span>
-            </motion.button>
+
+            <div className="widget-col">
+              <motion.button
+                type="button"
+                className="widget widget-mini mini-sm"
+                variants={pop}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => onOpen("calendar")}
+              >
+                <div className="wm-head">
+                  <span className="mini-ico red"><Calendar size={14} /></span>
+                  <span className="mini-label">Experiencia</span>
+                </div>
+                <span className="mini-value">{experience.length} puestos</span>
+                <span className="mini-hint">Último: {experience[0].company}</span>
+              </motion.button>
+              <motion.button
+                type="button"
+                className="widget widget-mini mini-sm"
+                variants={pop}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => onOpen("files")}
+              >
+                <div className="wm-head">
+                  <span className="mini-ico indigo"><GraduationCap size={14} /></span>
+                  <span className="mini-label">Formación</span>
+                </div>
+                <span className="mini-value">DAM</span>
+                <span className="mini-hint">{education.length} títulos · {certificates.length} certificados</span>
+              </motion.button>
+            </div>
           </div>
 
           <motion.button
