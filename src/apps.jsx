@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   MapPin, GraduationCap, Languages, Target, BriefcaseBusiness, Mail, Download,
-  CloudSun, Sun, Monitor, Clock, Zap, Timer,
+  CloudSun, Monitor, Clock, Zap, Timer,
   FolderOpen, Sparkles, FileText,
   Code2, Database, Globe, Play, Pause, SkipBack, SkipForward, Heart,
   Smartphone, Wrench,
   Github, Linkedin, Lock, Share, ArrowUpRight,
   Send, Phone, Search, User, Award,
-  Cloud, Droplets, Wind, Thermometer, Umbrella, RefreshCw,
+  Cloud, Droplets, Wind, Thermometer, Umbrella, RefreshCw, BadgeCheck,
 } from "lucide-react";
 import {
   profile, facts, experience, education, certificates, skills, softSkills,
@@ -138,68 +138,69 @@ export function SettingsApp() {
   );
 }
 
-/* ================= 3. DISPONIBLE · CLIMA ================= */
-const FORECAST = [
-  { day: "Lun", icon: Sun, label: "Sí" },
-  { day: "Mar", icon: Sun, label: "Sí" },
-  { day: "Mié", icon: CloudSun, label: "Sí" },
-  { day: "Jue", icon: Sun, label: "Sí" },
-  { day: "Vie", icon: Sun, label: "Sí" },
-  { day: "Sáb", icon: CloudSun, label: "Flex" },
-  { day: "Dom", icon: Sun, label: "Flex" },
+/* ================= 3. DISPONIBLE · ESTADO PROFESIONAL ================= */
+const AVAIL_WEEK = [
+  { day: "Lun", label: "Sí", flex: false },
+  { day: "Mar", label: "Sí", flex: false },
+  { day: "Mié", label: "Sí", flex: false },
+  { day: "Jue", label: "Sí", flex: false },
+  { day: "Vie", label: "Sí", flex: false },
+  { day: "Sáb", label: "Flex", flex: true },
+  { day: "Dom", label: "Flex", flex: true },
 ];
 const CONDITIONS = [
-  { icon: MapPin, label: "Ubicación", value: profile.location },
-  { icon: Monitor, label: "Modalidad", value: "Presencial · Híbrido · Remoto" },
-  { icon: Clock, label: "Jornada", value: "Completa · Part-time" },
-  { icon: Zap, label: "Incorporación", value: "Inmediata" },
-  { icon: Timer, label: "Respuesta", value: "< 24 horas" },
+  { icon: MapPin, tone: "tone-green", label: "Ubicación", value: profile.location },
+  { icon: Monitor, tone: "tone-indigo", label: "Modalidad", value: "Presencial · Híbrido · Remoto" },
+  { icon: Clock, tone: "tone-teal", label: "Jornada", value: "Completa · Part-time" },
+  { icon: Zap, tone: "tone-orange", label: "Incorporación", value: "Inmediata" },
+  { icon: Timer, tone: "tone-indigo", label: "Respuesta", value: "< 24 horas" },
 ];
 const SPECIALTIES = ["Java", "Backend", "APIs REST", "SQL / MySQL", "Desarrollo web", "Soporte IT"];
 
 export function WeatherApp() {
   return (
     <>
-      <div className="weather-hero">
-        <div className="weather-top">
-          <span className="weather-city"><MapPin size={13} />{profile.location}</span>
-          <span className="weather-live"><span className="live-dot" />En directo</span>
+      <div className="avail-hero">
+        <div className="avail-top">
+          <span className="avail-kicker">Estado profesional</span>
+          <span className="avail-open"><span className="live-dot" />Abierto a ofertas</span>
         </div>
-        <div className="weather-main">
+        <div className="avail-main">
+          <span className="avail-check"><BadgeCheck size={28} strokeWidth={1.8} /></span>
           <div>
-            <div className="weather-status">Estado actual</div>
-            <div className="weather-temp">Disponible</div>
-            <div className="weather-desc">Buscando primer empleo como desarrollador</div>
+            <div className="avail-status">Disponible</div>
+            <div className="avail-desc">Buscando primer empleo como desarrollador</div>
           </div>
-          <div className="weather-sun"><Sun size={62} strokeWidth={1.5} /></div>
         </div>
-      </div>
-
-      <div className="section-label">Esta semana</div>
-      <div className="week-strip">
-        {FORECAST.map((f) => {
-          const Icon = f.icon;
-          return (
-            <div className="week-day" key={f.day}>
-              <span className="week-name">{f.day}</span>
-              <span className="week-ico"><Icon size={17} /></span>
-              <span className="week-val">{f.label}</span>
-            </div>
-          );
-        })}
+        <div className="avail-chips">
+          <span className="avail-chip"><MapPin size={12} />{profile.location}</span>
+          <span className="avail-chip"><Zap size={12} />Incorporación inmediata</span>
+        </div>
       </div>
 
       <div className="section-label">Condiciones</div>
-      <div className="cond-grid">
+      <div className="ios-group">
         {CONDITIONS.map((c) => {
           const Icon = c.icon;
           return (
-            <div className="cond-tile" key={c.label}>
-              <span className="cond-label"><Icon size={12} />{c.label}</span>
-              <span className="cond-value">{c.value}</span>
+            <div className="ios-row" key={c.label}>
+              <span className={`ios-ico ${c.tone}`}><Icon size={15} /></span>
+              <span className="ios-label">{c.label}</span>
+              <span className="ios-value">{c.value}</span>
             </div>
           );
         })}
+      </div>
+
+      <div className="section-label">Disponibilidad esta semana</div>
+      <div className="avail-week">
+        {AVAIL_WEEK.map((d) => (
+          <div className={`avail-day ${d.flex ? "flex" : "yes"}`} key={d.day}>
+            <span className="avail-day-name">{d.day}</span>
+            <span className="avail-day-dot" />
+            <span className="avail-day-val">{d.label}</span>
+          </div>
+        ))}
       </div>
 
       <div className="section-label">Especialidades</div>

@@ -18,7 +18,7 @@ import {
 const APPS = [
   { id: "calendar", label: "Experiencia", icon: CalendarIcon, color: "#ff453a", Component: CalendarApp, subtitle: "Prácticas y trabajos" },
   { id: "settings", label: "Perfil", icon: SettingsIcon, color: "#8e8e93", Component: SettingsApp, subtitle: "Sobre mí, datos y CV" },
-  { id: "weather", label: "Disponible", icon: DisponibleIcon, color: "#0a84ff", Component: WeatherApp, subtitle: "Situación y disponibilidad" },
+  { id: "weather", label: "Disponible", icon: DisponibleIcon, color: "#0a84ff", Component: WeatherApp, subtitle: "Disponibilidad y condiciones" },
   { id: "tiempo", label: "Tiempo", icon: WeatherIcon, color: "#0a84ff", Component: TiempoApp, subtitle: "El tiempo en Madrid", hidden: true },
   { id: "files", label: "Formación", icon: FilesIcon, color: "#5e5ce6", Component: FilesApp, subtitle: "Titulaciones" },
   { id: "music", label: "Tecnologías", icon: MusicIcon, color: "#ff375f", Component: MusicApp, subtitle: "Lenguajes y herramientas" },
