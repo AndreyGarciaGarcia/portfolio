@@ -47,6 +47,30 @@ export function SettingsIcon() {
   );
 }
 
+export function DisponibleIcon() {
+  const id = useId();
+  return (
+    <svg {...svgProps}>
+      <defs>
+        <linearGradient id={`${id}bg`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffb347" />
+          <stop offset="1" stopColor="#f07c00" />
+        </linearGradient>
+        <linearGradient id={`${id}case`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="1" stopColor="#ffe9cc" />
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" fill={`url(#${id}bg)`} />
+      <path d="M25 25 V22 C25 20 26.5 18.5 28.5 18.5 H35.5 C37.5 18.5 39 20 39 22 V25" fill="none" stroke={`url(#${id}case)`} strokeWidth="3.4" strokeLinecap="round" />
+      <rect x="12" y="24.5" width="40" height="26" rx="6.5" fill={`url(#${id}case)`} />
+      <rect x="12" y="35.5" width="40" height="1.6" fill="rgba(180, 90, 0, 0.16)" />
+      <circle cx="46" cy="45" r="10" fill="#2fd45f" stroke="#f78a1a" strokeWidth="2.6" />
+      <path d="M41.4 45.1 L44.5 48.2 L50.6 42" fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export function WeatherIcon() {
   const id = useId();
   return (
