@@ -291,7 +291,7 @@ function HomeScreen({ onOpen, now }) {
             whileTap={{ scale: 0.98 }}
             onClick={() => onOpen("settings")}
           >
-            <div className="avatar lw-avatar">{profile.initials}</div>
+            <img className="avatar avatar-img lw-avatar" src={profile.photo} alt={profile.name} />
             <div className="wp-info">
               <div className="wp-name">{profile.name}</div>
               <div className="wp-role">{profile.role}</div>

@@ -79,7 +79,7 @@ export function SettingsApp() {
   return (
     <>
       <div className="settings-hero">
-        <div className="avatar-ring"><div className="avatar">{profile.initials}</div></div>
+        <div className="avatar-ring big"><img className="avatar avatar-img" src={profile.photo} alt={profile.fullName} /></div>
         <div className="settings-name">{profile.fullName}</div>
         <div className="settings-role">{profile.role}</div>
         <div className="chip-row center">
@@ -490,7 +490,7 @@ export function MessagesApp() {
   return (
     <>
       <div className="chat-head">
-        <div className="chat-avatar">{profile.initials}</div>
+        <img className="chat-avatar avatar-img" src={profile.photo} alt={profile.name} />
         <div className="chat-head-info">
           <div className="chat-name">{profile.name}</div>
           <div className="chat-sub"><span className="live-dot" />En línea · responde en &lt; 24 h</div>
@@ -545,7 +545,7 @@ export function ContactApp() {
   return (
     <>
       <div className="contact-hero">
-        <div className="avatar-ring big"><div className="avatar">{profile.initials}</div></div>
+        <div className="avatar-ring big"><img className="avatar avatar-img" src={profile.photo} alt={profile.fullName} /></div>
         <div className="contact-name">{profile.fullName}</div>
         <div className="contact-role">{profile.role}</div>
         <div className="chip-row center">

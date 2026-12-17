@@ -2,6 +2,7 @@ export const profile = {
   name: "Andrey García",
   fullName: "Andrey García García",
   initials: "AG",
+  photo: "andrey.jpg",
   role: "Desarrollador junior · Java y backend",
   location: "Madrid, España",
   email: "andreygg300@gmail.com",
