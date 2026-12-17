@@ -1,440 +1,367 @@
-import React, { useRef, useState } from "react";
-import { motion, useScroll, useTransform, useMotionValue, useSpring } from "framer-motion";
-import useEmblaCarousel from 'embla-carousel-react';
-import Autoplay from 'embla-carousel-autoplay';
+import { useCallback, useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Calendar, GraduationCap, ChevronRight, ChevronLeft, ChevronUp, ArrowUpRight } from "lucide-react";
+import { profile, experience, projects } from "./data.js";
 import {
-    ArrowDown, ArrowUpRight, Github, Linkedin, Mail, MapPin,
-    Code2, Database, Globe, GraduationCap, BriefcaseBusiness, FolderGit2, Award
-} from "lucide-react";
+  CalendarIcon, SettingsIcon, WeatherIcon, FilesIcon, MusicIcon,
+  ProjectsIcon, SafariIcon, MessagesIcon, ContactIcon, NotesIcon,
+} from "./appIcons.jsx";
+import {
+  CalendarApp, SettingsApp, WeatherApp, FilesApp, MusicApp,
+  ProjectsApp, SafariApp, MessagesApp, ContactApp, NotesApp,
+} from "./apps.jsx";
 
-const fadeUp = {
-    hidden: { opacity: 0, y: 30 },
-    visible: { opacity: 1, y: 0 }
+/* ---------- definición de las 10 apps ---------- */
+const APPS = [
+  { id: "calendar", label: "Experiencia", icon: CalendarIcon, color: "#ff453a", Component: CalendarApp, subtitle: "Prácticas y trabajos" },
+  { id: "settings", label: "Perfil", icon: SettingsIcon, color: "#8e8e93", Component: SettingsApp, subtitle: "Sobre mí, datos y CV" },
+  { id: "weather", label: "Disponible", icon: WeatherIcon, color: "#0a84ff", Component: WeatherApp, subtitle: "Situación y disponibilidad" },
+  { id: "files", label: "Formación", icon: FilesIcon, color: "#5e5ce6", Component: FilesApp, subtitle: "Titulaciones" },
+  { id: "music", label: "Tecnologías", icon: MusicIcon, color: "#ff375f", Component: MusicApp, subtitle: "Lenguajes y herramientas" },
+  { id: "projects", label: "Proyectos", icon: ProjectsIcon, color: "#0a84ff", Component: ProjectsApp, subtitle: "Cosas que he hecho" },
+  { id: "safari", label: "Enlaces", icon: SafariIcon, color: "#1ec8f5", Component: SafariApp, subtitle: "GitHub, LinkedIn y CV" },
+  { id: "messages", label: "Mensajes", icon: MessagesIcon, color: "#30d158", Component: MessagesApp, subtitle: "Escríbeme" },
+  { id: "contact", label: "Contacto", icon: ContactIcon, color: "#30d158", Component: ContactApp, subtitle: "Datos de contacto" },
+  { id: "notes", label: "Notas", icon: NotesIcon, color: "#ffd60a", Component: NotesApp, subtitle: "Lo que tengo entre manos" },
+];
+
+const DOCK = ["contact", "projects", "safari", "messages"];
+const DAYS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const EASE = [0.22, 1, 0.36, 1];
+
+/* ---------- animaciones ---------- */
+const homeVariants = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { staggerChildren: 0.03, delayChildren: 0.04 } },
+  exit: { opacity: 0, scale: 1.03, transition: { duration: 0.26, ease: EASE } },
+};
+const pop = {
+  hidden: { opacity: 0, y: 12, scale: 0.96 },
+  visible: { opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 380, damping: 26 } },
 };
 
-function Reveal({ children, delay = 0, className = "" }) {
-    return (
-        <motion.div
-            className={className}
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay }}
-        >
-            {children}
-        </motion.div>
-    );
+/* ---------- reloj ---------- */
+function useClock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 5000);
+    return () => clearInterval(t);
+  }, []);
+  return now;
+}
+const pad = (n) => String(n).padStart(2, "0");
+
+/* ---------- iconos de la barra de estado ---------- */
+function StatusIcons() {
+  return (
+    <div className="status-right">
+      <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor" aria-hidden="true">
+        <rect x="0" y="8" width="3" height="4" rx="1" />
+        <rect x="4.6" y="6" width="3" height="6" rx="1" />
+        <rect x="9.2" y="3.5" width="3" height="8.5" rx="1" />
+        <rect x="13.8" y="1" width="3" height="11" rx="1" />
+      </svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+        <path d="M1.5 4.2 C5.2 1.1 10.8 1.1 14.5 4.2" />
+        <path d="M4 6.9 C6.3 4.9 9.7 4.9 12 6.9" />
+        <circle cx="8" cy="10" r="1.1" fill="currentColor" stroke="none" />
+      </svg>
+      <svg width="27" height="13" viewBox="0 0 27 13" fill="none" aria-hidden="true">
+        <rect x="0.7" y="0.7" width="22" height="11.6" rx="3.5" stroke="currentColor" strokeOpacity=".45" strokeWidth="1.2" />
+        <rect x="2.4" y="2.4" width="17.5" height="8.2" rx="2" fill="currentColor" />
+        <path d="M24.4 4.6 V8.4 C25.4 8 25.9 7.1 25.9 6.5 C25.9 5.9 25.4 5 24.4 4.6 Z" fill="currentColor" fillOpacity=".5" />
+      </svg>
+    </div>
+  );
 }
 
-const skills = [
-    { icon: Code2, title: "Desarrollo", items: ["Java", "JavaScript", "Python", "PHP", "HTML", "CSS", "SQL"] },
-    { icon: Database, title: "Backend & datos", items: ["POO", "APIs REST", "MVC", "MySQL", "SQLite", "JDBC", "Express", "JUnit", "Spring · en formación"] },
-    { icon: Globe, title: "Herramientas", items: ["Git", "GitHub", "GitHub Actions", "Docker", "Vite", "XAMPP", "IntelliJ IDEA", "VS Code", "Render"] }
-];
+/* ---------- pantalla de carga ---------- */
+function Loading({ onDone }) {
+  useEffect(() => {
+    const t = setTimeout(onDone, 1900);
+    return () => clearTimeout(t);
+  }, [onDone]);
 
-const experience = [
-    { period: "MAR — MAY 2026", role: "Desarrollo web", company: "CDM FP", description: "Desarrollo y mantenimiento de la página web del centro educativo.", type: "WEB" },
-    { period: "ABR — MAY 2025", role: "Técnico de soporte IT", company: "Kuiper", description: "Diagnóstico y reparación de equipos, resolviendo incidencias de hardware y software.", type: "SOPORTE" },
-    { period: "ABR — JUN 2024", role: "Mantenimiento informático", company: "Centro González Cañadas", description: "Mantenimiento preventivo, gestión de registros y organización de datos junto al equipo técnico.", type: "SISTEMAS" }
-];
-
-const education = [
-    { year: "2024 — 2026", title: "Desarrollo de Aplicaciones Multiplataforma", level: "Técnico Superior · Teide IV", details: ["Java & POO", "Android", "Web", "APIs REST", "Bases de datos", "Git"] },
-    { year: "2022 — 2024", title: "Sistemas Microinformáticos y Redes", level: "Técnico · Teide IV", details: ["Sistemas", "Redes", "Soporte IT"] }
-];
-
-const certificates = [
-    { title: "Ethical Hacker", issuer: "Cisco Networking Academy", date: "OCT 2026", file: "certificados/Cisco_Ethical_hacker.pdf" },
-    { title: "Introducción a Ciberseguridad", issuer: "Cisco Networking Academy", date: "OCT 2026", file: "certificados/Cisco_Introduccion_ciberseguridad.pdf" },
-    { title: "Inteligencia Artificial Avanzada", issuer: "Odilo", date: "OCT 2026", hours: "7,5 horas", file: "certificados/Odilo_Inteligencia_artificial_avanzada.pdf" },
-    { title: "Prompt Engineering", issuer: "Odilo", date: "OCT 2026", hours: "7,5 horas", file: "certificados/Odilo_Prompt_engineering.pdf" },
-    { title: "Microsoft Copilot", issuer: "Santander", date: "OCT 2024", hours: "8 horas · 2 módulos", file: "certificados/Santander_Copilot.pdf" }
-];
-
-const projects = [
-    { title: "MotorPress", description: "Revista digital de coches con catalogo, comparador, buscador, API REST y panel de administracion propio.", stack: ["PHP", "MySQL", "JavaScript", "CSS", "MVC"], github: "https://github.com/AndreyGarciaGarcia/revista-coches", type: "Full-stack" },
-    { title: "Inventario de productos", description: "Aplicación full-stack para gestionar productos con CRUD completo, API REST y base de datos SQLite.", stack: ["Node.js", "Express", "SQLite", "JavaScript", "HTML", "CSS"], github: "https://github.com/AndreyGarciaGarcia/inventario-productos", demo: "https://inventario-productos-43xh.onrender.com/", type: "Full-stack" },
-    { title: "Gestor de usuarios", description: "Panel de administración para gestionar usuarios con búsqueda, edición y persistencia en base de datos.", stack: ["Node.js", "Express", "SQLite", "JavaScript", "HTML", "CSS"], github: "https://github.com/AndreyGarciaGarcia/gestor-de-usuarios", demo: "https://gestor-usuarios.onrender.com", type: "Full-stack" },
-    { title: "Portfolio personal", description: "Portfolio web para presentar mi perfil, experiencia, formación y proyectos como desarrollador.", stack: ["React", "Vite", "Framer Motion", "CSS"], github: "https://github.com/AndreyGarciaGarcia/portfolio", demo: "https://andreygarciagarcia.github.io/portfolio/", type: "Frontend" },
-    { title: "Calculadora web", description: "Calculadora sencilla con operaciones basicas, interfaz limpia y manejo de errores como division entre cero.", stack: ["HTML", "CSS", "JavaScript"], github: "https://github.com/AndreyGarciaGarcia/Calculadora", demo: "https://andreygarciagarcia.github.io/Calculadora/", type: "Frontend" },
-    { title: "Expanding Card", description: "Galería de tarjetas expandibles donde solo un panel se despliega a la vez, con transiciones suaves y diseño adaptable a móvil.", stack: ["HTML", "CSS", "JavaScript"], github: "https://github.com/AndreyGarciaGarcia/Expanding-card", demo: "https://andreygarciagarcia.github.io/Expanding-card/", type: "Frontend" },
-    { title: "Laboratorio de cifrado", description: "Aplicación educativa para cifrar y descifrar mensajes con César, Vigenère y AES-GCM, mostrando el proceso paso a paso.", stack: ["React", "Python", "FastAPI", "Ruby", "Docker"], github: "https://github.com/AndreyGarciaGarcia/Laboratorio-de-cifrado", type: "Full-stack" },
-    { title: "Gestor de tareas", description: "Aplicación de escritorio para crear, organizar y seguir tareas, con persistencia en MySQL y pruebas con JUnit.", stack: ["Java", "Swing", "MySQL", "JDBC", "JUnit 4"], github: "https://github.com/AndreyGarciaGarcia/gestor-tareas", type: "Desktop" },
-    { title: "Agenda", description: "Aplicación full-stack de calendario para organizar tareas y eventos, con categorías, recordatorios y búsqueda.", stack: ["React", "Node.js", "Express", "SQLite", "Docker"], github: "", type: "Full-stack" }
-];
-
-function Header() {
-    return (
-        <header className="nav">
-            <a className="brand" href="#home">
-                <span className="brand-mark">AG</span>
-                <span>Andrey García</span>
-            </a>
-            <nav>
-                <a href="#about">Sobre mí</a>
-                <a href="#experience">Experiencia</a>
-                <a href="#projects">Proyectos</a>
-                <a href="#skills">Tecnologías</a>
-                <a href="#contact" className="nav-contact">Contactar</a>
-            </nav>
-        </header>
-    );
+  return (
+    <motion.div
+      className="loading"
+      initial={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.4, ease: EASE }}
+    >
+      <motion.h1
+        className="loading-title"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, ease: EASE }}
+      >
+        Hola.
+      </motion.h1>
+      <motion.p
+        className="loading-sub"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.25, duration: 0.5 }}
+      >
+        Portfolio de Andrey García
+      </motion.p>
+      <div className="loading-bar"><span /></div>
+    </motion.div>
+  );
 }
 
-function Hero() {
-    const { scrollYProgress } = useScroll();
-    const rotateXScroll = useTransform(scrollYProgress, [0, 0.3], [10, 0]);
-    const scaleScroll = useTransform(scrollYProgress, [0, 0.3], [0.9, 1]);
-    const yScroll = useTransform(scrollYProgress, [0, 0.3], [50, 0]);
-    const opacityScroll = useTransform(scrollYProgress, [0, 0.2, 0.3], [0.5, 1, 1]);
+/* ---------- Dynamic Island ---------- */
+function Island() {
+  return (
+    <div className="island" aria-hidden="true">
+      <span className="island-cam" />
+    </div>
+  );
+}
 
-    const ref = useRef(null);
-    const x = useMotionValue(0);
-    const y = useMotionValue(0);
-    const mouseXSpring = useSpring(x, { stiffness: 100, damping: 30 });
-    const mouseYSpring = useSpring(y, { stiffness: 100, damping: 30 });
+/* ---------- barra de estado ---------- */
+function StatusBar({ now }) {
+  return (
+    <div className="status-bar" aria-hidden="true">
+      <span className="status-time">{pad(now.getHours())}:{pad(now.getMinutes())}</span>
+      <StatusIcons />
+    </div>
+  );
+}
 
-    const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["20deg", "-20deg"]);
-    const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-20deg", "20deg"]);
-
-    const handleMouseMove = (e) => {
-        if (!ref.current) return;
-        const rect = ref.current.getBoundingClientRect();
-        x.set((e.clientX - rect.left) / rect.width - 0.5);
-        y.set((e.clientY - rect.top) / rect.height - 0.5);
+/* ---------- pantalla de bloqueo ---------- */
+function LockScreen({ now, onUnlock }) {
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Enter" || e.key === " " || e.key === "ArrowUp") {
+        e.preventDefault();
+        onUnlock();
+      }
     };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onUnlock]);
 
-    const handleMouseLeave = () => { x.set(0); y.set(0); };
+  const dayName = DAYS[now.getDay()];
+  const dateLabel = `${dayName.charAt(0).toUpperCase()}${dayName.slice(1)}, ${now.getDate()} de ${MONTHS[now.getMonth()]}`;
 
-    return (
-        <section className="hero section-wrap" id="home">
-            <div className="hero-grid">
-                <div className="hero-copy">
-                    <motion.div className="eyebrow" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
-                        <span className="status-dot" /> DISPONIBLE
-                    </motion.div>
-                    <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.8 }}>
-                        Construyendo<br /><span>soluciones digitales.</span>
-                    </motion.h1>
-                    <motion.p className="hero-description" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.8 }}>
-                        Soy Andrey, desarrollador junior con formación en DAM. Me interesa el backend, Java y crear aplicaciones útiles, cuidando también la experiencia de quien las utiliza.
-                    </motion.p>
-                    <motion.div className="hero-buttons" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.8 }}>
-                        <a href="#experience" className="button button-primary">Explorar perfil</a>
-                        <a href="mailto:andreygg300@gmail.com" className="button button-secondary">Contactar</a>
-                    </motion.div>
-                </div>
-
-                <div className="hero-visual-wrapper">
-                    <motion.div
-                        ref={ref}
-                        onMouseMove={handleMouseMove}
-                        onMouseLeave={handleMouseLeave}
-                        className="hero-visual-3d"
-                        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-                    >
-                        <motion.div style={{ rotateX: rotateXScroll, scale: scaleScroll, y: yScroll, opacity: opacityScroll, width: "100%", height: "100%", display: "flex", justifyContent: "center", alignItems: "center" }}>
-                            <div className="cube-wrapper">
-                                <div className="cube">
-                                    <div className="cube-face front"></div>
-                                    <div className="cube-face back"></div>
-                                    <div className="cube-face right"></div>
-                                    <div className="cube-face left"></div>
-                                    <div className="cube-face top"></div>
-                                    <div className="cube-face bottom"></div>
-                                </div>
-                            </div>
-                        </motion.div>
-                    </motion.div>
-                </div>
-            </div>
-        </section>
-    );
-}
-
-function About() {
-    return (
-        <section className="section-wrap section" id="about">
-            <Reveal>
-                <div className="section-heading">
-                    <span className="section-number">01</span>
-                    <h2>Una base técnica.<br /><span>Curiosidad constante.</span></h2>
-                </div>
-            </Reveal>
-            <div className="about-layout">
-                <Reveal className="about-text">
-                    <p className="about-lead">Mi recorrido combina desarrollo de aplicaciones, desarrollo web y experiencia práctica en sistemas y soporte técnico.</p>
-                    <p>Ahora estoy reforzando mis conocimientos de backend mediante aprendizaje continuo y proyectos personales. Me gusta entender cómo funcionan las cosas, resolver problemas con criterio y mejorar paso a paso.</p>
-                </Reveal>
-                <Reveal delay={0.2} className="about-facts">
-                    <div className="fact-row"><span>Formación</span> <strong>Desarrollo de Aplicaciones Multiplataforma</strong></div>
-                    <div className="fact-row"><span>Idiomas</span> <strong>Español nativo · Inglés B1</strong></div>
-                    <div className="fact-row"><span>Metodologías</span> <strong>Scrum · Kanban · Waterfall</strong></div>
-                </Reveal>
-            </div>
-        </section>
-    );
-}
-
-function Experience() {
-    return (
-        <section className="section-wrap section" id="experience">
-            <Reveal>
-                <div className="section-heading">
-                    <span className="section-number">02</span>
-                    <h2>Experiencia <span>que suma.</span></h2>
-                </div>
-            </Reveal>
-            <div className="timeline">
-                {experience.map((item, index) => (
-                    <Reveal key={item.company} delay={index * 0.1}>
-                        <article className="experience-card">
-                            <div className="experience-date">{item.period}</div>
-                            <div className="experience-content">
-                                <h3>{item.role}</h3>
-                                <p className="company">{item.company}</p>
-                                <p className="experience-description">{item.description}</p>
-                            </div>
-                        </article>
-                    </Reveal>
-                ))}
-            </div>
-        </section>
-    );
-}
-
-function ProjectCard({ project }) {
-    const ref = useRef(null);
-    const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-
-    const handleMouseMove = (e) => {
-        if (!ref.current) return;
-        const rect = ref.current.getBoundingClientRect();
-        setMousePosition({
-            x: e.clientX - rect.left,
-            y: e.clientY - rect.top,
-        });
-    };
-
-    return (
-        <article
-            ref={ref}
-            onMouseMove={handleMouseMove}
-            className="project-card"
-            style={{
-                "--mouse-x": `${mousePosition.x}px`,
-                "--mouse-y": `${mousePosition.y}px`,
-            }}
-        >
-            <div className="project-top">
-                <div className="project-icon"><FolderGit2 size={24} /></div>
-                <span className="project-type">{project.type}</span>
-            </div>
-            <h3>{project.title}</h3>
-            <p className="project-description">{project.description}</p>
-            <div className="project-stack">
-                {project.stack.map((tech) => <span key={tech}>{tech}</span>)}
-            </div>
-            <div className="project-links">
-                {project.demo && (
-                    <a href={project.demo} target="_blank" rel="noopener noreferrer" className="project-link">
-                        <Globe size={16} /> Demo <ArrowUpRight size={14} />
-                    </a>
-                )}
-                {project.github && (
-                    <a href={project.github} target="_blank" rel="noopener noreferrer" className="project-link">
-                        <Github size={16} /> GitHub <ArrowUpRight size={14} />
-                    </a>
-                )}
-            </div>
-        </article>
-    );
-}
-
-function Projects() {
-    const [emblaRef] = useEmblaCarousel(
-        { loop: true, align: 'start', skipSnaps: false, dragFree: false },
-        [Autoplay({ delay: 3000, stopOnInteraction: false, stopOnMouseEnter: true })]
-    );
-
-    return (
-        <section className="section-wrap section" id="projects">
-            <Reveal>
-                <div className="section-heading">
-                    <span className="section-number">03</span>
-                    <h2>Proyectos <span>destacados.</span></h2>
-                </div>
-            </Reveal>
-
-            <div className="embla" ref={emblaRef}>
-                <div className="embla__container">
-                    {projects.map((project) => (
-                        <div className="embla__slide" key={project.title}>
-                            <ProjectCard project={project} />
-                        </div>
-                    ))}
-                </div>
-            </div>
-        </section>
-    );
-}
-
-function Skills() {
-    return (
-        <section className="section-wrap section" id="skills">
-            <Reveal>
-                <div className="section-heading">
-                    <span className="section-number">04</span>
-                    <h2>Mi stack <span>tecnológico.</span></h2>
-                </div>
-            </Reveal>
-            <div className="skills-grid">
-                {skills.map((group, index) => {
-                    const Icon = group.icon;
-                    return (
-                        <Reveal key={group.title} delay={index * 0.1}>
-                            <article className="skill-card">
-                                <div className="skill-icon"><Icon size={24} /></div>
-                                <h3>{group.title}</h3>
-                                <div className="skill-list">
-                                    {group.items.map((skill) => <span key={skill}>{skill}</span>)}
-                                </div>
-                            </article>
-                        </Reveal>
-                    );
-                })}
-            </div>
-        </section>
-    );
-}
-
-function Education() {
-    return (
-        <section className="section-wrap section" id="education">
-            <Reveal>
-                <div className="section-heading">
-                    <span className="section-number">05</span>
-                    <h2>Formación <span>académica.</span></h2>
-                </div>
-            </Reveal>
-            <div className="education-grid">
-                {education.map((item, index) => (
-                    <Reveal key={item.title} delay={index * 0.1}>
-                        <article className="education-card">
-                            <div className="education-top"> <GraduationCap size={20} /> <span>{item.year}</span></div>
-
-                            <h3>{item.title}</h3>
-                            <p className="company">{item.level}</p>
-                            <div className="education-tags">
-                                {item.details.map((tag) => <span key={tag}>{tag}</span>)}
-                            </div>
-                        </article>
-                    </Reveal>
-                ))}
-            </div>
-            <Reveal>
-                <div className="soft-skills">
-                    <span className="section-number">Soft Skills</span>
-                    <div>
-                        {["Aprendizaje autónomo", "Trabajo en equipo", "Resolución de problemas", "Organización", "Atención al detalle", "Responsabilidad"].map((item) => (
-                            <span className="soft-tag" key={item}>{item}</span>
-                        ))}
-                    </div>
-                </div>
-            </Reveal>
-        </section>
-    );
-}
-
-function Certificates() {
-    return (
-        <section className="section-wrap section" id="certificates">
-            <Reveal>
-                <div className="section-heading">
-                    <span className="section-number">06</span>
-                    <h2>Certificaciones <span>extra.</span></h2>
-                </div>
-            </Reveal>
-            <div className="certificates-grid">
-                {certificates.map((cert, index) => (
-                    <Reveal key={cert.title} delay={index * 0.08}>
-                        <article className="certificate-card">
-                            <div className="certificate-top">
-                                <div className="certificate-icon"><Award size={20} /></div>
-                                <span className="certificate-date">{cert.date}</span>
-                            </div>
-                            <h3>{cert.title}</h3>
-                            <p className="certificate-issuer">{cert.issuer}</p>
-                            {cert.hours && <p className="certificate-hours">{cert.hours}</p>}
-                            <a href={cert.file} target="_blank" rel="noopener noreferrer" className="project-link" style={{ marginTop: "1rem" }}>
-                                Ver certificado <ArrowUpRight size={14} />
-                            </a>
-                        </article>
-                    </Reveal>
-                ))}
-            </div>
-        </section>
-    );
-}
-
-function Contact() {
-    return (
-        <section className="section-wrap section" id="contact">
-            <Reveal>
-                <div className="contact-card">
-                    <div className="contact-content">
-                        <span className="section-number">07 / Contacto</span>
-                        <h2>¿Construimos<br /><span>algo interesante?</span></h2>
-                        <p className="contact-copy">
-                            Estoy abierto a oportunidades junior donde pueda aportar, aprender y crecer como desarrollador.
-                        </p>
-                        <a href="mailto:andreygg300@gmail.com" className="button button-primary">
-                            Hablemos <ArrowUpRight size={17} />
-                        </a>
-                    </div>
-                    <div className="contact-links">
-                        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=andreygg300@gmail.com" target="_blank" rel="noopener noreferrer"><span><Mail size={18} /> Email</span> <ArrowUpRight size={16} /></a>
-                        <a href="https://github.com/AndreyGarciaGarcia" target="_blank" rel="noopener noreferrer"><span><Github size={18} /> GitHub</span> <ArrowUpRight size={16} /></a>
-                        <a href="https://www.linkedin.com/in/andrey-garc%C3%ADa-garc%C3%ADa-8ba29b302/" target="_blank" rel="noopener noreferrer"><span><Linkedin size={18} /> LinkedIn</span> <ArrowUpRight size={16} /></a>
-                        <a href="CVAGG.pdf" target="_blank" rel="noreferrer"><span><BriefcaseBusiness size={18} /> Descargar CV</span> <ArrowUpRight size={16} /></a>
-                    </div>
-                </div>
-            </Reveal>
-        </section>
-    );
-}
-
-function Footer() {
-    return (
-        <footer className="section-wrap footer">
-            <span>© {new Date().getFullYear()} Andrey García García</span>
-            <span>Diseñado y desarrollado con React</span>
-            <a href="#home">Volver arriba ↑</a>
-        </footer>
-    );
-}
-
-export default function App() {
-    return (
-        <div className="app-shell">
-            <a href="#home" className="skip-link">Saltar al contenido</a>
-            <div className="background-grid" aria-hidden="true" />
-            <Header />
-            <main>
-                <Hero />
-                <About />
-                <Experience />
-                <Projects />
-                <Skills />
-                <Education />
-                <Certificates />
-                <Contact />
-            </main>
-            <Footer />
+  return (
+    <motion.div
+      className="lock"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ y: -120, opacity: 0, transition: { duration: 0.42, ease: EASE } }}
+      transition={{ duration: 0.35, ease: EASE }}
+    >
+      <motion.div
+        className="lock-drag"
+        drag="y"
+        dragConstraints={{ top: -340, bottom: 0 }}
+        dragElastic={0.24}
+        dragSnapToOrigin
+        dragMomentum={false}
+        style={{ touchAction: "none" }}
+        onDragEnd={(_, info) => {
+          if (info.offset.y < -90 || info.velocity.y < -450) onUnlock();
+        }}
+      >
+        <div className="lock-top">
+          <svg className="lock-glyph" width="18" height="22" viewBox="0 0 18 22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <rect x="2.5" y="9.5" width="13" height="10" rx="3" />
+            <path d="M5.5 9.5V6.8a3.5 3.5 0 0 1 7 0v2.7" />
+          </svg>
+          <div className="lock-date">{dateLabel}</div>
+          <div className="lock-time">{pad(now.getHours())}:{pad(now.getMinutes())}</div>
         </div>
-    );
+
+        <button type="button" className="lock-slide" onClick={onUnlock} aria-label="Deslizar para abrir">
+          <ChevronUp size={16} className="lock-chev" />
+          <span className="lock-slide-text">Desliza para abrir</span>
+        </button>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+/* ---------- icono de app ---------- */
+function AppIcon({ app, onOpen, dock = false }) {
+  const Icon = app.icon;
+  return (
+    <motion.button
+      type="button"
+      className={`app-icon ${dock ? "in-dock" : ""}`}
+      variants={pop}
+      whileHover={{ scale: 1.04 }}
+      whileTap={{ scale: 0.9 }}
+      transition={{ type: "spring", stiffness: 420, damping: 26 }}
+      onClick={() => onOpen(app.id)}
+      aria-label={`Abrir ${app.label}`}
+    >
+      <span className="icon-tile svg-tile">
+        <Icon />
+      </span>
+      {!dock && <span className="icon-label">{app.label}</span>}
+    </motion.button>
+  );
+}
+
+/* ---------- pantalla de inicio ---------- */
+function HomeScreen({ onOpen, now }) {
+  const gridApps = APPS.filter((a) => !DOCK.includes(a.id));
+  const dockApps = DOCK.map((id) => APPS.find((a) => a.id === id)).filter(Boolean);
+  const featured = projects[0];
+
+  return (
+    <motion.div className="home" variants={homeVariants} initial="hidden" animate="visible" exit="exit">
+      <div className="home-scroll">
+        <div className="widgets">
+          <motion.button
+            type="button"
+            className="widget widget-profile"
+            variants={pop}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => onOpen("settings")}
+          >
+            <div className="avatar lw-avatar">{profile.initials}</div>
+            <div className="wp-info">
+              <div className="wp-name">{profile.name}</div>
+              <div className="wp-role">{profile.role}</div>
+              <div className="wp-meta"><span className="live-dot" />Disponible · {profile.location}</div>
+            </div>
+            <ChevronRight size={16} className="wp-chev" />
+          </motion.button>
+
+          <div className="widget-row">
+            <motion.button
+              type="button"
+              className="widget widget-mini"
+              variants={pop}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => onOpen("calendar")}
+            >
+              <span className="mini-label"><Calendar size={13} /> Experiencia</span>
+              <span className="mini-value">{experience.length} puestos</span>
+              <span className="mini-hint">CDM FP, Kuiper y González Cañadas</span>
+            </motion.button>
+            <motion.button
+              type="button"
+              className="widget widget-mini"
+              variants={pop}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => onOpen("files")}
+            >
+              <span className="mini-label"><GraduationCap size={13} /> Formación</span>
+              <span className="mini-value">DAM</span>
+              <span className="mini-hint">Teide IV · 2024 — 2026</span>
+            </motion.button>
+          </div>
+
+          <motion.button
+            type="button"
+            className="widget widget-featured"
+            variants={pop}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => onOpen("projects")}
+            style={{ "--cover": featured.cover }}
+          >
+            <span className="wf-kicker">Último proyecto</span>
+            <span className="wf-title">{featured.name}</span>
+            <span className="wf-stack">{featured.stack.join(" · ")}</span>
+            <span className="wf-arrow"><ArrowUpRight size={15} /></span>
+          </motion.button>
+        </div>
+
+        <div className="grid">
+          {gridApps.map((app) => <AppIcon key={app.id} app={app} onOpen={onOpen} />)}
+        </div>
+      </div>
+
+      <div className="dock">
+        {dockApps.map((app) => <AppIcon key={app.id} app={app} onOpen={onOpen} dock />)}
+      </div>
+    </motion.div>
+  );
+}
+
+/* ---------- ventana de app ---------- */
+function AppWindow({ app, onClose }) {
+  const Component = app.Component;
+
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <motion.div
+      className="app-window"
+      style={{ "--app": app.color }}
+      initial={{ opacity: 0, scale: 0.88, y: 30 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.92, y: 20, transition: { duration: 0.22, ease: [0.4, 0, 1, 1] } }}
+      transition={{ type: "spring", stiffness: 360, damping: 32, mass: 0.9 }}
+    >
+      <div className="app-header">
+        <button type="button" className="back-btn" onClick={onClose}>
+          <ChevronLeft size={22} /> Inicio
+        </button>
+        <div className="app-title">{app.label}</div>
+        <div className="app-subtitle">{app.subtitle}</div>
+      </div>
+      <div className="app-body">
+        <Component />
+      </div>
+    </motion.div>
+  );
+}
+
+/* ---------- app principal ---------- */
+export default function App() {
+  const [phase, setPhase] = useState("loading");
+  const [openId, setOpenId] = useState(null);
+  const now = useClock();
+
+  const handleLoaded = useCallback(() => setPhase("locked"), []);
+  const handleUnlocked = useCallback(() => setPhase("home"), []);
+  const handleOpen = useCallback((id) => setOpenId(id), []);
+  const handleClose = useCallback(() => setOpenId(null), []);
+
+  const activeApp = APPS.find((a) => a.id === openId) || null;
+
+  return (
+    <div className="stage">
+      <div className="phone">
+        <div className="screen">
+          <div className="wallpaper" aria-hidden="true">
+            <span className="orb orb-1" />
+            <span className="orb orb-2" />
+            <span className="orb orb-3" />
+          </div>
+
+          <StatusBar now={now} />
+          <Island />
+
+          <AnimatePresence mode="wait">
+            {phase === "loading" ? (
+              <Loading key="loading" onDone={handleLoaded} />
+            ) : phase === "locked" ? (
+              <LockScreen key="locked" now={now} onUnlock={handleUnlocked} />
+            ) : (
+              <HomeScreen key="home" now={now} onOpen={handleOpen} />
+            )}
+          </AnimatePresence>
+
+          <AnimatePresence>
+            {phase === "home" && activeApp && (
+              <AppWindow key={activeApp.id} app={activeApp} onClose={handleClose} />
+            )}
+          </AnimatePresence>
+
+          <div className="home-indicator" aria-hidden="true" />
+        </div>
+      </div>
+    </div>
+  );
 }

@@ -1,5 +1,15 @@
-import { defineConfig } from 'vite'
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
 
-export default defineConfig({
-  base: '/portfolio/',
-})
+export default defineConfig(({ command }) => ({
+  base: command === "build" ? "/portfolio/" : "/",
+  plugins: [react()],
+  server: {
+    host: true,
+    port: 5173,
+  },
+  build: {
+    outDir: "dist",
+    sourcemap: false,
+  },
+}));
