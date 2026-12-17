@@ -1423,31 +1423,63 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   -webkit-backdrop-filter: blur(24px) saturate(140%);
   box-shadow: none;
 }
-.widget-profile { padding: 13px 14px; gap: 11px; }
-.wp-name { font-size: 15px; font-weight: 650; }
+.widget-profile { padding: 13px 12px 13px 14px; gap: 11px; }
+.widget-profile .avatar.lw-avatar { width: 42px; height: 42px; font-size: 14px; }
+.wp-name { font-size: 15px; font-weight: 650; letter-spacing: -0.2px; }
 .wp-role { font-size: 11.5px; color: rgba(235, 235, 245, 0.62); }
-.wp-meta { font-size: 10.5px; color: rgba(235, 235, 245, 0.55); }
-.widget-mini { padding: 12px 13px 13px; gap: 3px; }
+.wp-meta { gap: 5px; margin-top: 2px; font-size: 10.5px; color: rgba(235, 235, 245, 0.55); }
+.wp-chev {
+  width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+  display: grid; place-items: center;
+  color: rgba(235, 235, 245, 0.5);
+  background: rgba(255, 255, 255, 0.06);
+}
+.widget-row { gap: 10px; }
+.widget-mini { padding: 12px 12px 13px; gap: 2px; }
+.wm-head { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; }
+.mini-ico {
+  width: 26px; height: 26px; margin: 0; border-radius: 8px;
+  display: grid; place-items: center; color: #fff; box-shadow: none;
+}
+.mini-ico.red { background: #ff453a; }
+.mini-ico.indigo { background: #5e5ce6; }
 .mini-label {
-  display: inline-flex; align-items: center; gap: 5px;
-  margin: 0;
-  font-size: 10.5px; font-weight: 600; letter-spacing: 0.1px;
+  margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0;
   text-transform: none; color: rgba(235, 235, 245, 0.56);
 }
-.widget-row .widget-mini:first-child .mini-label svg { color: #ff6961; }
-.widget-row .widget-mini:last-child .mini-label svg { color: #8e8cff; }
-.mini-value { margin-top: 1px; font-size: 17px; font-weight: 650; letter-spacing: -0.3px; }
-.mini-hint { font-size: 10px; color: rgba(235, 235, 245, 0.5); }
+.mini-value { margin-top: 0; font-size: 18px; font-weight: 650; letter-spacing: -0.4px; line-height: 1.2; }
+.mini-hint { margin-top: 0; font-size: 10.5px; color: rgba(235, 235, 245, 0.5); }
 .widget-featured {
-  padding: 13px 54px 13px 15px;
-  background: var(--cover);
-  border-color: rgba(255, 255, 255, 0.14);
+  flex-direction: row; align-items: center; gap: 11px;
+  padding: 13px 12px 13px 13px;
+  background: rgba(28, 30, 38, 0.55);
+  border-color: rgba(255, 255, 255, 0.07);
 }
-.widget-featured::before { background: linear-gradient(115deg, rgba(6, 10, 20, 0.64), rgba(6, 10, 20, 0.08)); }
-.wf-kicker { font-size: 9.5px; font-weight: 600; letter-spacing: 0.7px; color: rgba(255, 255, 255, 0.76); }
-.wf-title { font-size: 16px; font-weight: 650; letter-spacing: -0.25px; }
-.wf-stack { font-size: 10.5px; color: rgba(255, 255, 255, 0.76); }
-.wf-arrow { width: 28px; height: 28px; background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.18); }
+.widget-featured::before {
+  content: '';
+  position: absolute; inset: 0; pointer-events: none; opacity: 0.24;
+  background: var(--cover);
+  -webkit-mask-image: linear-gradient(105deg, #000 0%, transparent 58%);
+  mask-image: linear-gradient(105deg, #000 0%, transparent 58%);
+}
+.wf-tile {
+  position: relative; z-index: 1; flex-shrink: 0;
+  width: 40px; height: 40px; border-radius: 11px;
+  display: grid; place-items: center; color: #fff;
+  background: var(--cover);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+.wf-body { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.wf-kicker { font-size: 9.5px; font-weight: 600; letter-spacing: 0.7px; color: rgba(235, 235, 245, 0.5); }
+.wf-title { margin-top: 0; font-size: 15.5px; font-weight: 650; letter-spacing: -0.25px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wf-stack { margin-top: 0; font-size: 10.5px; color: rgba(235, 235, 245, 0.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wf-arrow {
+  position: static; transform: none; flex-shrink: 0;
+  width: 24px; height: 24px;
+  background: rgba(255, 255, 255, 0.06); border: 0; backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: rgba(235, 235, 245, 0.5);
+}
 .wf-mark { display: none; }
 
 /* iconos SVG */

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Calendar, GraduationCap, ChevronRight, ChevronLeft, ChevronUp, ArrowUpRight } from "lucide-react";
-import { profile, experience, projects } from "./data.js";
+import { Calendar, GraduationCap, ChevronRight, ChevronLeft, ChevronUp, Code2 } from "lucide-react";
+import { profile, experience, education, certificates, projects } from "./data.js";
 import {
   CalendarIcon, SettingsIcon, WeatherIcon, FilesIcon, MusicIcon,
   ProjectsIcon, SafariIcon, MessagesIcon, ContactIcon, NotesIcon,
@@ -229,7 +229,7 @@ function HomeScreen({ onOpen, now }) {
               <div className="wp-role">{profile.role}</div>
               <div className="wp-meta"><span className="live-dot" />Disponible · {profile.location}</div>
             </div>
-            <ChevronRight size={16} className="wp-chev" />
+            <span className="wp-chev"><ChevronRight size={15} /></span>
           </motion.button>
 
           <div className="widget-row">
@@ -240,9 +240,12 @@ function HomeScreen({ onOpen, now }) {
               whileTap={{ scale: 0.98 }}
               onClick={() => onOpen("calendar")}
             >
-              <span className="mini-label"><Calendar size={13} /> Experiencia</span>
+              <div className="wm-head">
+                <span className="mini-ico red"><Calendar size={14} /></span>
+                <span className="mini-label">Experiencia</span>
+              </div>
               <span className="mini-value">{experience.length} puestos</span>
-              <span className="mini-hint">CDM FP, Kuiper y González Cañadas</span>
+              <span className="mini-hint">Último: {experience[0].company}</span>
             </motion.button>
             <motion.button
               type="button"
@@ -251,9 +254,12 @@ function HomeScreen({ onOpen, now }) {
               whileTap={{ scale: 0.98 }}
               onClick={() => onOpen("files")}
             >
-              <span className="mini-label"><GraduationCap size={13} /> Formación</span>
+              <div className="wm-head">
+                <span className="mini-ico indigo"><GraduationCap size={14} /></span>
+                <span className="mini-label">Formación</span>
+              </div>
               <span className="mini-value">DAM</span>
-              <span className="mini-hint">Teide IV · 2024 — 2026</span>
+              <span className="mini-hint">{education.length} títulos · {certificates.length} certificados</span>
             </motion.button>
           </div>
 
@@ -265,10 +271,13 @@ function HomeScreen({ onOpen, now }) {
             onClick={() => onOpen("projects")}
             style={{ "--cover": featured.cover }}
           >
-            <span className="wf-kicker">Último proyecto</span>
-            <span className="wf-title">{featured.name}</span>
-            <span className="wf-stack">{featured.stack.join(" · ")}</span>
-            <span className="wf-arrow"><ArrowUpRight size={15} /></span>
+            <span className="wf-tile"><Code2 size={18} /></span>
+            <span className="wf-body">
+              <span className="wf-kicker">Proyecto destacado</span>
+              <span className="wf-title">{featured.name}</span>
+              <span className="wf-stack">{featured.stack.join(" · ")}</span>
+            </span>
+            <span className="wf-arrow"><ChevronRight size={15} /></span>
           </motion.button>
         </div>
 
