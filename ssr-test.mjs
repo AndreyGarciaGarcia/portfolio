@@ -17,7 +17,7 @@ try {
 
   const appsMod = await server.ssrLoadModule("/src/apps.jsx");
   const names = [
-    "CalendarApp", "SettingsApp", "WeatherApp", "FilesApp", "MusicApp",
+    "CalendarApp", "SettingsApp", "WeatherApp", "TiempoApp", "FilesApp", "MusicApp",
     "ProjectsApp", "SafariApp", "MessagesApp", "ContactApp", "NotesApp",
   ];
   for (const name of names) {

@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Calendar, GraduationCap, ChevronRight, ChevronLeft, ChevronUp, Code2,
-  Sun, Moon, CloudSun, Cloud, CloudRain, CloudSnow, CloudLightning,
+  Calendar, GraduationCap, ChevronRight, ChevronLeft, ChevronUp, Code2, CloudSun,
 } from "lucide-react";
 import { profile, experience, education, certificates, projects } from "./data.js";
+import { fetchMadridWeather, weatherLook, weatherIcon, weatherTone } from "./weather.js";
 import {
   CalendarIcon, SettingsIcon, WeatherIcon, FilesIcon, MusicIcon,
   ProjectsIcon, SafariIcon, MessagesIcon, ContactIcon, NotesIcon,
 } from "./appIcons.jsx";
 import {
-  CalendarApp, SettingsApp, WeatherApp, FilesApp, MusicApp,
+  CalendarApp, SettingsApp, WeatherApp, TiempoApp, FilesApp, MusicApp,
   ProjectsApp, SafariApp, MessagesApp, ContactApp, NotesApp,
 } from "./apps.jsx";
 
@@ -19,6 +19,7 @@ const APPS = [
   { id: "calendar", label: "Experiencia", icon: CalendarIcon, color: "#ff453a", Component: CalendarApp, subtitle: "Prácticas y trabajos" },
   { id: "settings", label: "Perfil", icon: SettingsIcon, color: "#8e8e93", Component: SettingsApp, subtitle: "Sobre mí, datos y CV" },
   { id: "weather", label: "Disponible", icon: WeatherIcon, color: "#0a84ff", Component: WeatherApp, subtitle: "Situación y disponibilidad" },
+  { id: "tiempo", label: "Tiempo", icon: WeatherIcon, color: "#0a84ff", Component: TiempoApp, subtitle: "El tiempo en Madrid", hidden: true },
   { id: "files", label: "Formación", icon: FilesIcon, color: "#5e5ce6", Component: FilesApp, subtitle: "Titulaciones" },
   { id: "music", label: "Tecnologías", icon: MusicIcon, color: "#ff375f", Component: MusicApp, subtitle: "Lenguajes y herramientas" },
   { id: "projects", label: "Proyectos", icon: ProjectsIcon, color: "#0a84ff", Component: ProjectsApp, subtitle: "Cosas que he hecho" },
@@ -210,27 +211,6 @@ function AppIcon({ app, onOpen, dock = false }) {
 }
 
 /* ---------- tiempo de Madrid (Open-Meteo) ---------- */
-const WEATHER_URL =
-  "https://api.open-meteo.com/v1/forecast?latitude=40.4168&longitude=-3.7038" +
-  "&current=temperature_2m,weather_code,is_day" +
-  "&daily=temperature_2m_max,temperature_2m_min" +
-  "&timezone=Europe%2FMadrid&forecast_days=1";
-
-function weatherLook(code) {
-  if (code === 0) return { label: "Despejado", icon: "sun" };
-  if (code === 1) return { label: "Mayormente despejado", icon: "sun" };
-  if (code === 2) return { label: "Parcialmente nublado", icon: "partly" };
-  if (code === 45 || code === 48) return { label: "Niebla", icon: "cloud" };
-  if (code === 3) return { label: "Nublado", icon: "cloud" };
-  if ((code >= 51 && code <= 57) || (code >= 61 && code <= 67) || (code >= 80 && code <= 82)) {
-    return { label: code <= 57 ? "Llovizna" : "Lluvia", icon: "rain" };
-  }
-  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { label: "Nieve", icon: "snow" };
-  if (code >= 95) return { label: "Tormenta", icon: "storm" };
-  return { label: "Variable", icon: "partly" };
-}
-const WEATHER_ICONS = { sun: Sun, partly: CloudSun, cloud: Cloud, rain: CloudRain, snow: CloudSnow, storm: CloudLightning };
-
 function useMadridWeather() {
   const [state, setState] = useState({ status: "loading" });
   useEffect(() => {
@@ -239,19 +219,11 @@ function useMadridWeather() {
     const timer = setTimeout(() => {
       if (alive) { ctrl.abort(); setState({ status: "error" }); }
     }, 7000);
-    fetch(WEATHER_URL, { signal: ctrl.signal })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("http"))))
+    fetchMadridWeather(ctrl.signal)
       .then((d) => {
         if (!alive) return;
         clearTimeout(timer);
-        setState({
-          status: "ok",
-          temp: Math.round(d.current.temperature_2m),
-          code: d.current.weather_code,
-          isDay: d.current.is_day === 1,
-          max: Math.round(d.daily.temperature_2m_max[0]),
-          min: Math.round(d.daily.temperature_2m_min[0]),
-        });
+        setState({ status: "ok", ...d });
       })
       .catch(() => {
         if (!alive) return;
@@ -265,20 +237,13 @@ function useMadridWeather() {
 
 /* ---------- pantalla de inicio ---------- */
 function HomeScreen({ onOpen, now }) {
-  const gridApps = APPS.filter((a) => !DOCK.includes(a.id));
+  const gridApps = APPS.filter((a) => !DOCK.includes(a.id) && !a.hidden);
   const dockApps = DOCK.map((id) => APPS.find((a) => a.id === id)).filter(Boolean);
   const featured = projects[0];
   const weather = useMadridWeather();
   const wInfo = weather.status === "ok" ? weatherLook(weather.code) : null;
-  const WIcon = wInfo
-    ? (weather.isDay || wInfo.icon !== "sun" ? WEATHER_ICONS[wInfo.icon] : Moon)
-    : CloudSun;
-  const weatherTone =
-    weather.status !== "ok" ? "w-loading"
-      : !weather.isDay ? "w-night"
-        : wInfo.icon === "rain" || wInfo.icon === "storm" ? "w-rain"
-          : wInfo.icon === "cloud" || wInfo.icon === "snow" ? "w-cloud"
-            : "w-clear";
+  const WIcon = weather.status === "ok" ? weatherIcon(weather.code, weather.isDay) : CloudSun;
+  const weatherClass = weather.status === "ok" ? `w-${weatherTone(weather.code, weather.isDay)}` : "w-loading";
 
   return (
     <motion.div className="home" variants={homeVariants} initial="hidden" animate="visible" exit="exit">
@@ -303,11 +268,11 @@ function HomeScreen({ onOpen, now }) {
           <div className="widget-row">
             <motion.button
               type="button"
-              className={`widget widget-weather ${weatherTone}`}
+              className={`widget widget-weather ${weatherClass}`}
               variants={pop}
               whileTap={{ scale: 0.98 }}
-              onClick={() => onOpen("weather")}
-              aria-label="Abrir tiempo de Madrid"
+              onClick={() => onOpen("tiempo")}
+              aria-label="Abrir la app Tiempo de Madrid"
             >
               <span className="ww-top">
                 <span className="ww-city">Madrid</span>

@@ -1672,6 +1672,67 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .cond-label { font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #8e8e93; }
 .cond-label svg { color: #8e8e93; }
 
+/* app tiempo (independiente de Disponible) */
+.tiempo-hero {
+  border-radius: 20px;
+  padding: 14px 16px 16px;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(165deg, #1c8ef9 0%, #0a6ce0 55%, #1f54c8 100%);
+}
+.tiempo-hero.w-cloud { background: linear-gradient(165deg, #7b9cc2 0%, #4f6f96 52%, #375274 100%); }
+.tiempo-hero.w-rain { background: linear-gradient(165deg, #5f83ab 0%, #3a587f 52%, #243c5e 100%); }
+.tiempo-hero.w-night { background: linear-gradient(165deg, #2f4478 0%, #182a56 52%, #0c1733 100%); }
+.tiempo-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tiempo-city { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.9); }
+.tiempo-live { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 500; color: rgba(255, 255, 255, 0.85); }
+.tiempo-live .live-dot { background: #c7ffd9; box-shadow: 0 0 8px rgba(199, 255, 217, 0.9); }
+.tiempo-main { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; }
+.tiempo-temp {
+  font-size: 62px; font-weight: 500; line-height: 0.95; letter-spacing: -2.5px;
+  font-variant-numeric: tabular-nums; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.14);
+}
+.tiempo-cond { margin-top: 5px; font-size: 14px; font-weight: 600; }
+.tiempo-hl { margin-top: 2px; font-size: 12px; color: rgba(255, 255, 255, 0.8); }
+.tiempo-ico { width: 78px; height: 78px; display: grid; place-items: center; opacity: 0.95; }
+.hourly-strip {
+  display: flex; overflow-x: auto; scrollbar-width: none;
+  margin-bottom: 2px; padding: 11px 4px;
+  border-radius: 16px; background: #1c1c1e; border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.hourly-strip::-webkit-scrollbar { display: none; }
+.hour-cell {
+  flex: 0 0 auto; min-width: 52px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 5px;
+}
+.hour-cell + .hour-cell { border-left: 1px solid rgba(255, 255, 255, 0.05); }
+.hour-name { font-size: 10.5px; font-weight: 600; color: #8e8e93; }
+.hour-cell svg { color: #cfe0f5; }
+.hour-val { font-size: 13px; font-weight: 600; color: #f2f2f7; font-variant-numeric: tabular-nums; }
+.daily-card {
+  border-radius: 16px; overflow: hidden;
+  background: #1c1c1e; border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.day-row {
+  display: grid; grid-template-columns: 42px 24px 30px 1fr 32px; align-items: center; gap: 8px;
+  padding: 9px 12px; border-bottom: 1px solid rgba(84, 84, 88, 0.45);
+}
+.day-row:last-child { border-bottom: 0; }
+.day-name { font-size: 13px; font-weight: 600; color: #f2f2f7; }
+.day-ico { display: grid; place-items: center; color: #cfe0f5; }
+.day-min { font-size: 12.5px; color: #8e8e93; text-align: right; font-variant-numeric: tabular-nums; }
+.day-max { font-size: 12.5px; font-weight: 600; color: #f2f2f7; text-align: right; font-variant-numeric: tabular-nums; }
+.day-bar { position: relative; height: 4px; border-radius: 99px; background: #2c2c2e; overflow: hidden; }
+.day-bar > span {
+  position: absolute; top: 0; bottom: 0; border-radius: 99px;
+  background: linear-gradient(90deg, #4da3ff, #ffd60a);
+}
+.tiempo-loading {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  padding: 70px 20px; color: #8e8e93; font-size: 13px; text-align: center;
+}
+.tiempo-note { margin: 14px 0 0; text-align: center; font-size: 10.5px; color: #636366; }
+
 /* formación */
 .files-head-ico { border-radius: 10px; background: #2c2c2e; box-shadow: none; color: #0a84ff; }
 .files-count { color: #8e8e93; background: #2c2c2e; border-color: transparent; }

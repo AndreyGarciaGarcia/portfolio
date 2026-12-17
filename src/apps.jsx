@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   MapPin, GraduationCap, Languages, Target, BriefcaseBusiness, Mail, Download,
@@ -8,11 +8,13 @@ import {
   Smartphone, Wrench,
   Github, Linkedin, Lock, Share, ArrowUpRight,
   Send, Phone, Search, User, Award,
+  Cloud, Droplets, Wind, Thermometer, Umbrella, RefreshCw,
 } from "lucide-react";
 import {
   profile, facts, experience, education, certificates, skills, softSkills,
   projects, notes, links, languages, conversation, topics,
 } from "./data.js";
+import { fetchMadridWeather, weatherLook, weatherIcon, weatherTone } from "./weather.js";
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -208,6 +210,125 @@ export function WeatherApp() {
       <a className="btn primary" href={`mailto:${profile.email}`}>
         <Mail size={16} /> Escribirme
       </a>
+    </>
+  );
+}
+
+/* ================= 3b. TIEMPO · APP INDEPENDIENTE ================= */
+export function TiempoApp() {
+  const [data, setData] = useState(null);
+  const [status, setStatus] = useState("loading");
+  const [reload, setReload] = useState(0);
+
+  useEffect(() => {
+    let alive = true;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => { if (alive) { ctrl.abort(); setStatus("error"); } }, 8000);
+    setStatus("loading");
+    fetchMadridWeather(ctrl.signal)
+      .then((d) => { if (!alive) return; clearTimeout(timer); setData(d); setStatus("ok"); })
+      .catch(() => { if (alive) { clearTimeout(timer); setStatus("error"); } });
+    return () => { alive = false; clearTimeout(timer); ctrl.abort(); };
+  }, [reload]);
+
+  if (status === "loading") {
+    return (
+      <div className="tiempo-loading">
+        <CloudSun size={34} strokeWidth={1.5} />
+        <span>Cargando el tiempo de Madrid…</span>
+      </div>
+    );
+  }
+
+  if (status === "error" || !data) {
+    return (
+      <div className="tiempo-loading">
+        <Cloud size={34} strokeWidth={1.5} />
+        <span>No se ha podido cargar el tiempo.</span>
+        <button type="button" className="btn ghost" onClick={() => setReload((n) => n + 1)}>
+          <RefreshCw size={15} /> Reintentar
+        </button>
+      </div>
+    );
+  }
+
+  const info = weatherLook(data.code);
+  const HeroIcon = weatherIcon(data.code, data.isDay);
+  const tone = weatherTone(data.code, data.isDay);
+  const weekMin = Math.min(...data.daily.map((d) => d.min));
+  const weekMax = Math.max(...data.daily.map((d) => d.max));
+  const span = Math.max(1, weekMax - weekMin);
+
+  return (
+    <>
+      <div className={`tiempo-hero w-${tone}`}>
+        <div className="tiempo-top">
+          <span className="tiempo-city"><MapPin size={13} /> Madrid, España</span>
+          <span className="tiempo-live"><span className="live-dot" /> En directo</span>
+        </div>
+        <div className="tiempo-main">
+          <div>
+            <div className="tiempo-temp">{data.temp}°</div>
+            <div className="tiempo-cond">{info.label}</div>
+            <div className="tiempo-hl">Máx. {data.max}° · Mín. {data.min}°</div>
+          </div>
+          <div className="tiempo-ico"><HeroIcon size={70} strokeWidth={1.4} /></div>
+        </div>
+      </div>
+
+      <div className="section-label">Próximas horas</div>
+      <div className="hourly-strip">
+        {data.hourly.map((h, i) => {
+          const HIcon = weatherIcon(h.code, h.isDay);
+          return (
+            <div className="hour-cell" key={i}>
+              <span className="hour-name">{h.label}</span>
+              <HIcon size={17} strokeWidth={1.7} />
+              <span className="hour-val">{h.temp}°</span>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="section-label">Previsión · 7 días</div>
+      <div className="daily-card">
+        {data.daily.map((d, i) => {
+          const DIcon = weatherIcon(d.code, true);
+          const left = ((d.min - weekMin) / span) * 100;
+          const width = Math.max(8, ((d.max - d.min) / span) * 100);
+          return (
+            <div className="day-row" key={i}>
+              <span className="day-name">{d.label}</span>
+              <span className="day-ico"><DIcon size={17} strokeWidth={1.7} /></span>
+              <span className="day-min">{d.min}°</span>
+              <span className="day-bar"><span style={{ left: `${left}%`, width: `${width}%` }} /></span>
+              <span className="day-max">{d.max}°</span>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="section-label">Condiciones actuales</div>
+      <div className="cond-grid">
+        <div className="cond-tile">
+          <span className="cond-label"><Thermometer size={12} /> Sensación</span>
+          <span className="cond-value">{data.feels}°</span>
+        </div>
+        <div className="cond-tile">
+          <span className="cond-label"><Droplets size={12} /> Humedad</span>
+          <span className="cond-value">{data.humidity}%</span>
+        </div>
+        <div className="cond-tile">
+          <span className="cond-label"><Wind size={12} /> Viento</span>
+          <span className="cond-value">{data.wind} km/h</span>
+        </div>
+        <div className="cond-tile">
+          <span className="cond-label"><Umbrella size={12} /> Lluvia</span>
+          <span className="cond-value">{data.rain != null ? `${data.rain}%` : "—"}</span>
+        </div>
+      </div>
+
+      <p className="tiempo-note">Datos en directo de Open-Meteo · Madrid</p>
     </>
   );
 }
